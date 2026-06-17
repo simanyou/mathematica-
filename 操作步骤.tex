@@ -1,0 +1,498 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{ctexart}
+
+% ============================================================
+%  包
+% ============================================================
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.8cm, right=2.8cm, headheight=14pt]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titling}
+\usepackage{fontawesome5}
+
+% ============================================================
+%  颜色（亮色 / 打印适配）
+% ============================================================
+\definecolor{accent}{RGB}{180,40,20}      % 深红，用于强调
+\definecolor{accentlight}{RGB}{255,240,238} % 极浅红背景
+\definecolor{codebg}{RGB}{245,245,248}     % 浅灰蓝代码背景
+\definecolor{framecolor}{RGB}{180,190,205} % 边框色
+\definecolor{keyword}{RGB}{0,80,160}       % 深蓝，关键字
+\definecolor{comment}{RGB}{130,130,140}    % 灰色，注释
+\definecolor{string}{RGB}{0,130,90}        % 深绿，字符串
+\definecolor{verbg}{RGB}{248,248,250}      % verbatim 背景
+\definecolor{tcborder}{RGB}{160,170,185}   % tcolorbox 边框
+\definecolor{tcbbg}{RGB}{250,251,253}      % tcolorbox 背景
+\definecolor{headrule}{RGB}{180,40,20}     % 页眉线
+\definecolor{graytext}{RGB}{120,120,130}   % 灰色文字
+
+% ============================================================
+%  代码块
+% ============================================================
+\lstset{
+    basicstyle          = \small\ttfamily\color{black},
+    keywordstyle        = \color{keyword}\bfseries,
+    commentstyle        = \color{comment}\itshape,
+    stringstyle         = \color{string},
+    backgroundcolor     = \color{codebg},
+    rulecolor           = \color{framecolor},
+    frame               = single,
+    frameround          = tttt,
+    framesep            = 6pt,
+    breaklines          = true,
+    breakatwhitespace   = false,
+    showstringspaces    = false,
+    tabsize             = 4,
+    numbers             = none,
+    aboveskip           = 8pt,
+    belowskip           = 8pt,
+}
+
+% ============================================================
+%  页眉页脚
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} Mathematica 符号计算 Web 应用}
+\fancyhead[R]{\small\color{gray} 使用指南}
+\fancyfoot[C]{\small\color{gray} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ============================================================
+%  标题
+% ============================================================
+\title{
+    {\Huge $\displaystyle\int$ \; Mathematica 符号计算}\\[6pt]
+    {\large Web 应用 — 完整使用指南}
+}
+\author{}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{fancy}
+
+\vspace{-12pt}
+\begin{center}
+    \color{gray}
+    基于 Wolfram Engine（WolframScript）\quad | \quad 支持积分·微分·方程·极限·级数·矩阵·绘图
+\end{center}
+
+\vspace{20pt}
+
+% ============================================================
+\section{启动服务}
+
+\subsection{方式一：双击运行（推荐）}
+
+直接双击项目文件夹中的 \textbf{启动.bat} 即可：
+
+\begin{itemize}[itemsep=4pt]
+    \item 自动检查并安装 Flask 依赖
+    \item 自动获取本机 IP 地址
+    \item 自动生成 \texttt{地址.txt} 文件并打开
+    \item 自动打开浏览器访问计算页面
+\end{itemize}
+
+\texttt{地址.txt} 文件中包含电脑端和手机端的访问地址。
+
+\subsection{方式二：命令行运行}
+
+打开终端，执行以下命令：
+
+\begin{lstlisting}[language=bash]
+cd "d:\textbackslash 计算物理\textbackslash MMA"
+pip install flask        # 首次运行需安装依赖
+python app.py
+\end{lstlisting}
+
+程序会自动检测系统中的 WolframScript 路径（支持 Windows / Linux / macOS），无需手动配置。
+
+启动后终端显示：
+
+\begin{tcolorbox}[
+    colback=tcbbg,
+    colframe=tcborder,
+    title=终端输出,
+    fonttitle=\small\ttfamily\color{black},
+    arc=4pt,
+    coltitle=black,
+]
+\begin{verbatim}
+=======================================================
+  Mathematica 符号计算 Web 应用
+  打开浏览器访问: http://127.0.0.1:5000
+=======================================================
+  WolframScript: C:\...\wolframscript.exe
+  局域网地址: http://192.168.xx.xx:5000
+=======================================================
+\end{verbatim}
+\end{tcolorbox}
+
+\paragraph{移植到其他电脑} 直接将 \texttt{MMA} 文件夹复制到目标电脑，确保已安装 Wolfram Engine，运行 \texttt{python app.py} 即可。程序会自动查找 WolframScript 安装路径。
+
+\begin{table}[ht]
+\centering
+\caption{访问地址}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{访问方式} & \textbf{地址} \\
+\midrule
+电脑浏览器 & \texttt{http://127.0.0.1:5000} \\
+手机浏览器 & \texttt{http://192.168.xx.xx:5000}（需连同一 WiFi） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{界面布局}
+
+\begin{figure}[ht]
+\centering
+\begin{tcolorbox}[
+    colback=tcbbg,
+    colframe=tcborder,
+    arc=6pt,
+    width=\textwidth,
+]
+\begin{verbatim}
+┌──────────────────────────────────────────────────────┐
+│  ∫ Mathematica  [+新单元] [清空] [示例] [AI助手]     │ ← 工具栏
+├──────┬────────────────────────┬──────────────────────┤
+│      │  In[1]:= [▶] [✕]      │  🤖 AI 助手 [DeepSeek]│
+│ 示例库│  Integrate[x^2, x]    │  ─────────────────── │
+│      │ ───────────────────── │  你好！用自然语言...  │
+│ 搜索 │  Out[1]=              │                      │
+│      │    x³                 │  🔑 [sk-...]  [保存]  │
+│ 微积分│    ──                 │  ● DeepSeek 就绪      │
+│ 代数  │    3                  │  [输入问题...]   [▶]  │
+│ ...  │                       │                      │
+│      │  [+ 添加计算单元]      │                      │
+├──────┴────────────────────────┴──────────────────────┤
+│  基于 Wolfram Engine | 积分·微分·方程·AI...         │ ← 状态栏
+└──────────────────────────────────────────────────────┘
+\end{verbatim}
+\end{tcolorbox}
+\caption{界面布局示意}
+\end{figure}
+
+% ============================================================
+\section{基本操作}
+
+\subsection{输入与执行}
+
+在输入框中输入 Mathematica 代码，按 \fbox{\textbf{Shift + Enter}} 执行计算：
+
+\begin{lstlisting}[language=Mathematica]
+(* 不定积分 *)
+Integrate[x^3 * Sin[x], x]
+
+(* 定积分 *)
+Integrate[Exp[-x^2], {x, -Infinity, Infinity}]
+
+(* 求导 *)
+D[Sin[x]^2, x]
+
+(* 二阶导数 *)
+D[x^5 * Log[x], {x, 2}]
+\end{lstlisting}
+
+\subsection{新建与删除单元}
+
+\begin{table}[ht]
+\centering
+\caption{单元管理}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{操作} & \textbf{快捷键 / 方式} \\
+\midrule
+新建计算单元 & \texttt{Ctrl + N} 或点击底部 \textbf{+ 添加计算单元} \\
+删除当前单元 & 点击单元右上角 \textbf{✕} 按钮 \\
+清空所有单元 & 点击工具栏 \textbf{清空} 按钮 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{使用示例库}
+
+\begin{itemize}[itemsep=4pt]
+    \item 点击工具栏 \textbf{示例} 按钮（或 \texttt{Ctrl + /}）打开/关闭左侧示例库
+    \item 在搜索框中输入关键词过滤示例
+    \item \textbf{点击任意示例}自动插入并执行
+\end{itemize}
+
+\subsection{AI 助手（DeepSeek）}
+
+点击工具栏 \textbf{AI 助手} 按钮（或 \texttt{Ctrl + H}）打开右侧 AI 面板，可用自然语言描述数学问题，AI 自动生成 Mathematica 代码。
+
+\begin{tcolorbox}[
+    colback=accentlight,
+    colframe=accent!50,
+    title=配置 API Key,
+    fonttitle=\small\bfseries,
+    arc=4pt,
+    coltitle=black,
+]
+\textbf{方式一（推荐）：} 直接在网页右侧 AI 面板顶部输入框中粘贴 DeepSeek API Key，点击保存。Key 存储在浏览器中，刷新不丢失。
+
+\textbf{方式二：} 在项目目录创建 \texttt{.deepseek\_key} 文件，写入 Key。\\
+\textbf{方式三：} 设置环境变量 \verb|DEEPSEEK_API_KEY|。
+
+获取 Key: \url{https://platform.deepseek.com}
+\end{tcolorbox}
+
+\begin{itemize}[itemsep=4pt]
+    \item 输入自然语言问题，按 \texttt{Enter} 发送
+    \item AI 返回 Mathematica 代码和解释
+    \item 点击 \textbf{▶ 插入并运行} 将代码自动插入计算单元并执行
+\end{itemize}
+
+\textbf{示例提问：}
+\begin{itemize}[itemsep=2pt]
+    \item 「计算 $x^3 \sin x$ 的不定积分」
+    \item 「解微分方程 $y'' + 2y' + y = 0$」
+    \item 「画一个 3D 曲面 $\sin x \cos y$」
+\end{itemize}
+
+% ============================================================
+\section{支持的运算类型}
+
+\subsection{微积分}
+
+\begin{lstlisting}[language=Mathematica]
+(* 不定积分 *)
+Integrate[1/(1 + x^4), x]
+
+(* 定积分 *)
+Integrate[Sin[x]/x, {x, 0, Infinity}]
+
+(* 一阶导数 *)
+D[x^5, x]
+
+(* 偏导数 *)
+D[x^2 * y^3, x, y]
+
+(* 极限 *)
+Limit[(1 + 1/n)^n, n -> Infinity]
+
+(* 泰勒级数 *)
+Series[Sin[x], {x, 0, 10}]
+
+(* 无穷级数求和 *)
+Sum[1/k^2, {k, 1, Infinity}]
+\end{lstlisting}
+
+\subsection{代数}
+
+\begin{lstlisting}[language=Mathematica]
+(* 因式分解 *)
+Factor[x^6 - 1]
+
+(* 多项式展开 *)
+Expand[(a + b + c)^4]
+
+(* 化简 *)
+Simplify[(x^2 - 1)/(x - 1)]
+
+(* 三角展开 *)
+TrigExpand[Sin[5*x]]
+
+(* 三角化简 *)
+TrigReduce[Sin[x]^4]
+\end{lstlisting}
+
+\subsection{方程求解}
+
+\begin{lstlisting}[language=Mathematica]
+(* 代数方程 *)
+Solve[x^3 - 6*x^2 + 11*x - 6 == 0, x]
+
+(* 方程组 *)
+Solve[{x + y == 5, x*y == 6}, {x, y}]
+
+(* 微分方程 *)
+DSolve[y''[x] + y[x] == 0, y[x], x]
+
+(* 带初值条件 *)
+DSolve[{y''[x] + y[x] == 0, y[0] == 0, y'[0] == 1}, y[x], x]
+\end{lstlisting}
+
+\subsection{线性代数}
+
+\begin{lstlisting}[language=Mathematica]
+(* 矩阵行列式 *)
+Det[{{a, b}, {c, d}}]
+
+(* 逆矩阵 *)
+Inverse[{{1, 2}, {3, 4}}]
+
+(* 特征值 *)
+Eigenvalues[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}]
+
+(* 特征向量 *)
+Eigenvectors[{{1, 2}, {2, 1}}]
+
+(* 矩阵乘法 *)
+{{1, 2}, {3, 4}} . {{a}, {b}}
+\end{lstlisting}
+
+\subsection{变换}
+
+\begin{lstlisting}[language=Mathematica]
+(* 拉普拉斯变换 *)
+LaplaceTransform[t^3 * Exp[2*t], t, s]
+
+(* 逆拉普拉斯变换 *)
+InverseLaplaceTransform[1/(s^2 + 1), s, t]
+
+(* 傅里叶变换 *)
+FourierTransform[Exp[-t^2], t, w]
+\end{lstlisting}
+
+\subsection{绘图}
+
+\begin{lstlisting}[language=Mathematica]
+(* 2D 曲线 *)
+Plot[{Sin[x], Cos[x]}, {x, -2*Pi, 2*Pi}]
+
+(* 带选项 *)
+Plot[Sin[1/x], {x, -0.5, 0.5}, PlotStyle -> Red, PlotRange -> All]
+
+(* 3D 曲面 *)
+Plot3D[Sin[x]*Cos[y], {x, -Pi, Pi}, {y, -Pi, Pi}]
+
+(* 参数曲线 *)
+ParametricPlot[{Sin[2*t], Cos[3*t]}, {t, 0, 2*Pi}]
+
+(* 等高线图 *)
+ContourPlot[x^2 - y^2, {x, -2, 2}, {y, -2, 2}]
+\end{lstlisting}
+
+% ============================================================
+\section{快捷键总览}
+
+\begin{table}[ht]
+\centering
+\caption{键盘快捷键}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{快捷键} & \textbf{功能} \\
+\midrule
+\texttt{Shift + Enter} & 执行当前计算单元 \\
+\texttt{Ctrl + N}      & 新建计算单元 \\
+\texttt{Ctrl + /}      & 切换示例库侧边栏 \\
+\texttt{Ctrl + H}      & 切换 AI 助手面板 \\
+\texttt{Tab}           & 输入 4 空格缩进 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{输出说明}
+
+\begin{table}[ht]
+\centering
+\caption{输出类型与显示方式}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{输出类型} & \textbf{显示方式} \\
+\midrule
+数学公式  & MathJax 渲染为标准 \LaTeX{} 数学公式 \\
+原始输出  & 公式下方灰色小字显示 Mathematica 原文 \\
+绘图结果  & PNG 图片内嵌显示，悬停可下载 \\
+错误信息  & 红色边框 + 具体错误提示 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{Mathematica 语法速查}
+
+\begin{table}[ht]
+\centering
+\caption{常见语法规则}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{规则} & \textbf{示例} \\
+\midrule
+函数名首字母大写   & \texttt{Sin[x]}, \texttt{Integrate[...]} \\
+方括号 \texttt{[ ]} 传参 & \texttt{Integrate[x\textasciicircum2, x]} \\
+花括号 \texttt{\{ \}} 表示列表 & \texttt{\{x, 0, 10\}} 表示范围 \\
+双等号 \texttt{==} 表示相等 & \texttt{Solve[x\textasciicircum2 == 4, x]} \\
+乘号用空格或 \texttt{*} & \texttt{2 x} 或 \texttt{2*x} \\
+内置常数 & \texttt{Pi}, \texttt{E}, \texttt{I}, \texttt{Infinity} \\
+赋值用 \texttt{=} & 暂不支持跨单元共享 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{常见问题}
+
+\begin{table}[ht]
+\centering
+\caption{FAQ}
+\begin{tabular}{@{}p{4.5cm}p{7.5cm}@{}}
+\toprule
+\textbf{问题} & \textbf{解决方法} \\
+\midrule
+手机无法访问 & 确认手机和电脑连同一 WiFi；检查 Windows 防火墙是否放行 5000 端口 \\
+\midrule
+计算超时 & 默认 30 秒超时，尝试简化表达式 \\
+\midrule
+输出为原始文本 & 部分非标准 \TeX{} 表达式可能无法渲染，查看下方 Raw 输出 \\
+\midrule
+绘图失败 & 检查绘图语法是否正确，确保绘图范围合法 \\
+\midrule
+中文路径乱码 & 绘图已使用临时目录规避，不影响使用 \\
+\midrule
+防火墙提示 & 需要允许 Python 通过防火墙，或选择"仅允许专用网络" \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{项目文件结构}
+
+\begin{tcolorbox}[
+    colback=tcbbg,
+    colframe=tcborder,
+    title=目录树,
+    fonttitle=\small\ttfamily\color{black},
+    coltitle=black,
+    arc=4pt,
+]
+\begin{verbatim}
+MMA/
+├── app.py                # Flask 后端（WolframScript 引擎）
+├── requirements.txt      # Python 依赖
+├── static/
+│   ├── index.html        # 前端页面
+│   ├── style.css         # 样式表（暗色主题 + 移动端适配）
+│   ├── script.js         # 前端交互逻辑
+│   └── plots/            # 生成的绘图缓存
+└── README.md             # Markdown 版本文档
+\end{verbatim}
+\end{tcolorbox}
+
+% ============================================================
+%  结尾
+% ============================================================
+\vspace{20pt}
+\begin{center}
+\rule{0.5\textwidth}{0.4pt}\\[8pt]
+{\small\color{gray}
+本文档由 \texttt{README.md} 转换生成 \quad | \quad 排版引擎：XeLaTeX\\[4pt]
+项目地址：\texttt{d:\textbackslash 计算物理\textbackslash MMA}
+}
+\end{center}
+
+\end{document}

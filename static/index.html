@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathematica 符号计算</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- MathJax for LaTeX rendering -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+            },
+            options: {
+                ignoreHtmlClass: 'cell-input|cell-output-error',
+                processHtmlClass: 'cell-output-content',
+            },
+            startup: {
+                ready() {
+                    MathJax.startup.defaultReady();
+                    MathJax.startup.promise.then(() => {
+                        console.log('MathJax 就绪');
+                    });
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+    <!-- 顶部工具栏 -->
+    <header class="toolbar">
+        <div class="toolbar-brand">
+            <span class="brand-icon">&#x222B;</span>
+            <span class="brand-text">Mathematica 符号计算</span>
+        </div>
+        <div class="toolbar-actions">
+            <button id="btn-new-cell" title="新建计算单元 (Ctrl+N)">
+                <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+                新单元
+            </button>
+            <button id="btn-clear-all" title="清空所有">
+                <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 4h12M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1M6 7v5M10 7v5M3 4l1 9a1 1 0 001 1h6a1 1 0 001-1l1-9" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                清空
+            </button>
+            <button id="btn-toggle-examples" class="active" title="切换示例库">
+                <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2" width="6" height="5" rx="0.5" stroke="currentColor" fill="none"/><rect x="9" y="2" width="6" height="5" rx="0.5" stroke="currentColor" fill="none"/><rect x="1" y="9" width="6" height="5" rx="0.5" stroke="currentColor" fill="none"/><rect x="9" y="9" width="6" height="5" rx="0.5" stroke="currentColor" fill="none"/></svg>
+                示例
+            </button>
+            <button id="btn-toggle-ai" title="AI 助手 (Ctrl+H)">
+                <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5.5 8.5c.5 1.5 2 2.5 2.5 2.5s2-1 2.5-2.5" stroke="currentColor" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="6.5" cy="6.5" r="0.6" fill="currentColor"/><circle cx="9.5" cy="6.5" r="0.6" fill="currentColor"/></svg>
+                AI 助手
+            </button>
+            <div class="toolbar-divider"></div>
+            <span class="engine-status" id="status-indicator" title="引擎状态">
+                <span class="status-dot"></span>
+                <span id="status-text">就绪</span>
+            </span>
+        </div>
+    </header>
+
+    <!-- 主体布局 -->
+    <div class="main-container">
+        <!-- 左侧示例库 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>📐 示例库</h3>
+                <span class="sidebar-hint">点击插入示例</span>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="search-examples" placeholder="搜索示例...">
+            </div>
+            <div class="sidebar-list" id="example-list">
+                <!-- 由 JS 动态填充 -->
+                <div class="example-loading">加载中...</div>
+            </div>
+        </aside>
+
+        <!-- AI 助手面板 -->
+        <aside class="ai-panel" id="ai-panel">
+            <div class="ai-header">
+                <h3>🤖 AI 助手 <span class="ai-badge">DeepSeek</span></h3>
+                <span class="sidebar-hint">自然语言 → Mathematica</span>
+            </div>
+            <div class="ai-messages" id="ai-messages">
+                <div class="ai-msg ai-msg-system">
+                    <div class="ai-msg-content">
+                        <p>你好！我是 DeepSeek AI 助手。你可以用自然语言描述数学问题，我会帮你生成 Mathematica 代码。</p>
+                        <p class="ai-hint">试试说：<br>"计算 x³ sin(x) 的不定积分"<br>"解微分方程 y'' + y = 0"<br>"画一个 3D 曲面 sin(x)cos(y)"</p>
+                    </div>
+                </div>
+            </div>
+            <div class="ai-input-area">
+                <div class="ai-key-row" id="ai-key-row">
+                    <input type="password" id="ai-key-input" placeholder="输入 DeepSeek API Key (sk-...)" spellcheck="false">
+                    <button id="btn-ai-key-save" title="保存 Key">🔑</button>
+                </div>
+                <div class="ai-key-hint">已配置服务端 Key 时可留空 · <a href="https://platform.deepseek.com" target="_blank">获取 Key</a></div>
+                <div class="ai-status" id="ai-status">
+                    <span class="ai-status-dot"></span>
+                    <span id="ai-status-text">检查中...</span>
+                </div>
+                <div class="ai-input-row">
+                    <textarea id="ai-input" placeholder="用自然语言描述你的数学问题..." rows="1" spellcheck="false"></textarea>
+                    <button id="btn-ai-send" title="发送">
+                        <svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 9l14-7-7 14-2-5-5-2z" fill="currentColor"/></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主计算区 -->
+        <main class="workspace" id="workspace">
+            <div class="notebook" id="notebook">
+                <!-- 欢迎信息 -->
+                <div class="welcome" id="welcome">
+                    <div class="welcome-icon">
+                        <svg width="64" height="64" viewBox="0 0 64 64">
+                            <circle cx="32" cy="32" r="30" fill="none" stroke="#dd3524" stroke-width="1.5"/>
+                            <path d="M18 44 L32 12 L46 44" fill="none" stroke="#dd3524" stroke-width="1.5" stroke-linejoin="round"/>
+                            <circle cx="32" cy="44" r="3" fill="#dd3524"/>
+                        </svg>
+                    </div>
+                    <h2>Mathematica 符号计算引擎</h2>
+                    <p>基于本地 Wolfram Engine 的符号计算平台</p>
+                    <div class="welcome-shortcuts">
+                        <span>Shift + Enter</span> 执行计算
+                        <span>Ctrl + N</span> 新建单元
+                        <span>Ctrl + /</span> 切换示例库
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部新建按钮 -->
+            <div class="new-cell-area">
+                <button id="btn-new-cell-bottom" class="btn-add-cell">
+                    <span>+</span> 添加计算单元
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- 状态栏 -->
+    <footer class="statusbar">
+        <span>基于 Wolfram Engine</span>
+        <span class="statusbar-sep">|</span>
+        <span>支持: 积分 · 微分 · 方程 · 极限 · 级数 · 矩阵 · 绘图 等</span>
+    </footer>
+
+    <!-- 隐藏的执行中提示模板 -->
+    <template id="cell-template">
+        <div class="cell">
+            <div class="cell-header">
+                <span class="cell-label">In[<span class="cell-index">1</span>]:=</span>
+                <div class="cell-actions">
+                    <button class="btn-cell-run" title="运行 (Shift+Enter)">▶</button>
+                    <button class="btn-cell-delete" title="删除">✕</button>
+                </div>
+            </div>
+            <div class="cell-input-wrap">
+                <textarea class="cell-input" placeholder="输入 Mathematica 代码..." rows="2" spellcheck="false"></textarea>
+            </div>
+            <div class="cell-output-wrap" style="display:none;">
+                <div class="cell-output-label">Out[<span class="cell-index">1</span>]=</div>
+                <div class="cell-output">
+                    <div class="cell-output-content"></div>
+                    <div class="cell-output-loading" style="display:none;">
+                        <span class="loading-spinner"></span> 计算中...
+                    </div>
+                    <div class="cell-output-error" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="plot-template">
+        <div class="output-plot">
+            <img src="" alt="Plot" class="plot-image">
+            <div class="plot-actions">
+                <a class="plot-download" download>下载图片</a>
+            </div>
+        </div>
+    </template>
+
+    <!-- 脚本 -->
+    <script src="script.js"></script>
+</body>
+</html>
